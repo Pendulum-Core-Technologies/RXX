@@ -1,2 +1,11 @@
-# RXXplus
-RXXplus is the new version of RXX, having switched to a new data saving sys + script saving.
+# RXX
+RXX is **THE** RetroStudio saveinstance. Ever tired of using saveinstance() and getting games to look like hot garbage?
+
+***Look no further, RXX is here!***
+
+### Updates
++ We've switched to the Apache License.
++ Added **script loading***
++ Switched to a new format for ``game.raw`` which is way better than our previous JSON usage. [ JSON: 3.60mb | New: 2.99kb ]
++ 
+<code style="color : name_color">-</code> We no longer (currently) support old games. Refer to the old RXX.
