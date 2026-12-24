@@ -1,20 +1,8 @@
---[[
-RXX V1.1
-YES ITS FINALLY HERE SHUT UP NOW
-
-we added script loading btw :eyes:
-currently this doesnt work tho im kinda experimenting rn
-]]--
-
 local httpsv = game:GetService("HttpService")
 local storage = game:GetService("ReplicatedStorage")
 local rs = storage:WaitForChild("_RetroStudio")
 local remotes = rs.Remotes
 local hash = require(rs.HashLib)
---[[
-i didnt use comments this time when rewriting most of this
-may God help me edit allat...
-]]--
 
 local blacklistedclasses = {
 	["TouchTransmitter"] = true,
@@ -24,7 +12,6 @@ local blacklistedclasses = {
 	["UICorner"] = true
 }
 
--- Read Only properties 
 local readonlyprops = {
 	ClassName = true,
 	Parent = true,
@@ -33,26 +20,22 @@ local readonlyprops = {
 	IsLoaded = true,
 }
 
--- (sort of) the config
 local limit = 12
 local maxtries = 6
 local verifypasses = 2
 local pace = 0.02
 
--- the 2 main stars
 local createremote = remotes.CreateObject
 local propremote = remotes.ChangeObjectPropertyAndReturn
--- remote for the visualsource
 local attrremote = remotes:FindFirstChild("ChangeObjectAttribute") or remotes:FindFirstChild("SetAttribute") or remotes:FindFirstChild("ChangeAttribute")
 
-local saveremote = remotes.ScriptEditor.ScriptSaveRequested
+local editorremotes = remotes.ScriptEditor
 local scriptservice = require(rs.ScriptService)
 
 local hint = Instance.new("Hint")
 hint.Parent = workspace
-hint.Text = "© Pendulum Core 2026 - 2027"
+hint.Text = "© Pendulum Core 2026"
 
--- game.raw decoding
 local function decodebin(raw: string): { any }
 	assert(#raw >= 9, "game.raw is empty or truncated")
 	assert(string.sub(raw, 1, 4) == "RBRS", "invalid binary header")
@@ -160,10 +143,8 @@ if string.sub(raw, 1, 4) == "RBRS" then
 else
 	data = httpsv:JSONDecode(raw)
 end
--- decoding ends here
 
-local function hashgod999(): (string, number) -- DO NOT REMOVE HASHGOD999 IF YOU DO THE OBJECTS ARE GONNA BE IN UR CLIENT SO FUCK OFF
-  -- yeah the comment above is for the dumbasses forking this repo or just skidding
+local function hashgod999(): (string, number)
 	local clk = os.clock()
 	return hash.md5(("\224\182\158%*\224\182\158"):format(clk)), clk
 end
@@ -178,7 +159,6 @@ local function sanitize(str: any): any
 	return str
 end
 
--- sanitization
 local function dcval(val: any): any
 	if type(val) == "table" then
 		local tag = val[1]
@@ -201,9 +181,7 @@ local function dcval(val: any): any
 	end
 	return val
 end
--- sanitization ends here
 
--- icl i dont remember whatever the fuck this one did
 type Job = {
 	node: any,
 	run: (Job) -> boolean,
@@ -255,7 +233,6 @@ local function push(node: any, run: (Job) -> boolean)
 	table.insert(queue, { node = node, run = run, tries = 0 })
 end
 
--- setting properties
 local function setproperty(node: any, inst: Instance, name: string, val: any)
 	if readonlyprops[name] or badprops[node.Class .. "." .. name] then
 		return
@@ -269,9 +246,7 @@ local function setproperty(node: any, inst: Instance, name: string, val: any)
 		return ok and res ~= false
 	end)
 end
--- ends here
 
--- vs below (experimental)
 local function sendattr(node: any, inst: Instance, name: string, decoded: any)
 	if not attrremote then
 		return
@@ -290,30 +265,84 @@ local function sendattr(node: any, inst: Instance, name: string, decoded: any)
 	end
 end
 
+local scripts = {}
+
+local function ask(remote: RemoteFunction, ...: any): (boolean, any)
+	return call({} :: any, 15, remote, ...)
+end
+
+local function filterstrings(inst: Instance, data: any)
+	local done = {}
+	local function send(text: any)
+		if type(text) ~= "string" or text == "" or tonumber(text) or done[text] then
+			return
+		end
+		done[text] = true
+		local ok, res = ask(editorremotes.FilterString, inst, text, "text")
+		if not ok then
+			warn("filter didn't answer for", text)
+		elseif res == false or (type(res) == "string" and res ~= text) then
+			warn("filter changed", text, res)
+		end
+	end
+
+	for name, block in data.Blocks do
+		send(name)
+		for _, input in block.Inputs do
+			send(input.Value)
+			send(input.Variable)
+		end
+		for _, output in block.Outputs do
+			send(output)
+		end
+	end
+	for _, comment in data.Comments or {} do
+		send(comment.Name)
+	end
+end
+
 local function savescript(node: any, inst: Instance, source: string)
-	push(node, function(job)
-		local ok, data = pcall(scriptservice.loadScript, source)
-		if not ok or type(data) ~= "table" or not data.Blocks then
-			warn("i shit my pants", node.Name, data)
-			return true
+	local ok, data = pcall(scriptservice.loadScript, source)
+	if not ok or type(data) ~= "table" or not data.Blocks then
+		warn("couldn't decode", node.Name, data)
+		return
+	end
+
+	ask(editorremotes.GetScriptEditor, inst)
+	ask(editorremotes.OpenScript, inst)
+	filterstrings(inst, data)
+
+	local sent, res = ask(editorremotes.ScriptSaveRequested, {
+		Editor = data.Editor or { CameraZoom = 0.45, CameraPosition = Vector2.new(0, 0) },
+		Blocks = data.Blocks,
+		Object = inst,
+		Comments = data.Comments or {},
+	})
+	if sent then
+		print("saved", node.Name, res)
+	else
+		warn("save failed", node.Name)
+	end
+
+	ask(editorremotes.CloseScript, inst)
+end
+
+local function savescripts()
+	for i, entry in scripts do
+		if entry.inst.Parent then
+			hint.Text = string.format("Saving scripts... (%d/%d)", i, #scripts)
+			local ok, err = pcall(savescript, entry.node, entry.inst, entry.source)
+			if not ok then
+				warn("script failed", entry.node.Name, err)
+			end
 		end
-		local sent, res = call(job, 15, saveremote, {
-			Editor = data.Editor or {},
-			Blocks = data.Blocks,
-			Object = inst,
-			Comments = data.Comments or {},
-		})
-		if sent then
-			print("saved lol", node.Name, res)
-		end
-		return sent
-	end)
+	end
 end
 
 local function setattribute(node: any, inst: Instance, name: string, val: any)
 	if name == "VisualSource" and type(val) == "string" then
 		if val ~= "" then
-			savescript(node, inst, val)
+			table.insert(scripts, { node = node, inst = inst, source = val })
 		end
 		return
 	end
@@ -322,7 +351,6 @@ local function setattribute(node: any, inst: Instance, name: string, val: any)
 	sendattr(node, inst, name, decoded)
 	setproperty(node, inst, name, decoded)
 end
--- vs ends here i think
 
 local function countnode(nodes: { any })
 	for _, node in ipairs(nodes) do
@@ -463,6 +491,7 @@ end
 
 drainqueue()
 sweepmissed()
+savescripts()
 
 remotes.ChangeHistoryInteractionRequested:FireServer("AddCheckpoint")
 hint.Text = "finish"
