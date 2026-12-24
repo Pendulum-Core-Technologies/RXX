@@ -11,7 +11,7 @@ RXX is a RetroStudio SaveInstance. Ever tired of using saveinstance( ) and getti
 
 <img src="Images/minus.png" alt="minus" width="10"> We no longer (currently) support old games. Refer to the old RXX.
 
-##### The Script
+### The Script
 ```luau
 loadstring(game:HttpGet("placeholder"))()
 ```
