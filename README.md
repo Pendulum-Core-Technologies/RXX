@@ -10,3 +10,11 @@ RXX is **THE** RetroStudio saveinstance. Ever tired of using saveinstance() and 
 + Switched to a new format for ``game.raw`` which is way better than our previous JSON usage. [ JSON: 3.60mb | New: 2.99kb ]
 
 <img src="Images/minus.png" alt="minus" width="10"> We no longer (currently) support old games. Refer to the old RXX.
+
+##### The Script
+```luau
+loadstring(game:HttpGet("placeholder"))()
+```
+```luau
+loadstring(game:HttpGet("placeholder"))()
+```
