@@ -1,6 +1,6 @@
 # RXX
 <img src="Images/banner.png" alt="bkg" width="1020">
-RXX is **THE** RetroStudio saveinstance. Ever tired of using saveinstance() and getting games to look like hot garbage?
+RXX is a RetroStudio SaveInstance. Ever tired of using saveinstance( ) and getting games to look like hot garbage?
 
 ***Look no further, RXX is here!***
 
