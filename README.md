@@ -13,8 +13,10 @@ RXX is a RetroStudio SaveInstance. Ever tired of using saveinstance( ) and getti
 
 ### The Script
 ```luau
-loadstring(game:HttpGet("placeholder"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Pendulum-Core-Technologies/RXX/refs/heads/main/Scripts/Compiler.lua"))()
+ -- That's the compiler ^^^
 ```
 ```luau
-loadstring(game:HttpGet("placeholder"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Pendulum-Core-Technologies/RXX/refs/heads/main/Scripts/Loader.lua"))()
+ -- That's the loader ^^^
 ```
