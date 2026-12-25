@@ -1,3 +1,8 @@
+--[[
+i didnt make this with comments which was a huge pain in the ass
+SHOUTOUT TO ARZELLIX HE HELPED ME CODE THIS
+]]--
+
 local httpsv = game:GetService("HttpService")
 local storage = game:GetService("ReplicatedStorage")
 local rs = storage:WaitForChild("_RetroStudio")
@@ -12,6 +17,15 @@ local blacklistedclasses = {
 	["UICorner"] = true
 }
 
+local services = {
+	Lighting = true,
+	StarterGui = true,
+	StarterPack = true,
+	Teams = true,
+	SoundService = true,
+	Debris = true,
+}
+
 local readonlyprops = {
 	ClassName = true,
 	Parent = true,
@@ -24,6 +38,8 @@ local limit = 12
 local maxtries = 6
 local verifypasses = 2
 local pace = 0.02
+local scriptworkers = 3
+local filterworkers = 8
 
 local createremote = remotes.CreateObject
 local propremote = remotes.ChangeObjectPropertyAndReturn
@@ -243,6 +259,19 @@ local function setproperty(node: any, inst: Instance, name: string, val: any)
 			badprops[node.Class .. "." .. name] = true
 			return true
 		end
+		if ok and res == false and job.tries + 1 >= maxtries then
+			warn("refused", inst:GetFullName(), name, val)
+		end
+		if ok and type(val) == "string" then
+			task.wait(0.2)
+			local read, now = pcall(function()
+				return (inst :: any)[name]
+			end)
+			if read and now ~= val then
+				warn("text refused:", inst:GetFullName(), name, val)
+				return true
+			end
+		end
 		return ok and res ~= false
 	end)
 end
@@ -273,11 +302,16 @@ end
 
 local function filterstrings(inst: Instance, data: any)
 	local done = {}
+	local list = {}
 	local function send(text: any)
 		if type(text) ~= "string" or text == "" or tonumber(text) or done[text] then
 			return
 		end
 		done[text] = true
+		table.insert(list, text)
+	end
+
+	local function check(text: string)
 		local ok, res = ask(editorremotes.FilterString, inst, text, "text")
 		if not ok then
 			warn("filter didn't answer for", text)
@@ -298,6 +332,21 @@ local function filterstrings(inst: Instance, data: any)
 	end
 	for _, comment in data.Comments or {} do
 		send(comment.Name)
+	end
+
+	local running = 0
+	for _, text in list do
+		while running >= filterworkers do
+			task.wait()
+		end
+		running += 1
+		task.spawn(function()
+			check(text)
+			running -= 1
+		end)
+	end
+	while running > 0 do
+		task.wait()
 	end
 end
 
@@ -328,14 +377,35 @@ local function savescript(node: any, inst: Instance, source: string)
 end
 
 local function savescripts()
-	for i, entry in scripts do
-		if entry.inst.Parent then
-			hint.Text = string.format("Saving scripts... (%d/%d)", i, #scripts)
-			local ok, err = pcall(savescript, entry.node, entry.inst, entry.source)
-			if not ok then
-				warn("script failed", entry.node.Name, err)
+	local index = 0
+	local finished = 0
+	local active = 0
+
+	local function worker()
+		while index < #scripts do
+			index += 1
+			local entry = scripts[index]
+			if entry.inst.Parent then
+				local start = os.clock()
+				local ok, err = pcall(savescript, entry.node, entry.inst, entry.source)
+				if not ok then
+					warn("script failed", entry.node.Name, err)
+				end
+				print(string.format("%s took %.1fs", entry.node.Name, os.clock() - start))
 			end
+			finished += 1
 		end
+		active -= 1
+	end
+
+	for _ = 1, scriptworkers do
+		active += 1
+		task.spawn(worker)
+	end
+
+	while active > 0 do
+		hint.Text = string.format("Saving scripts... (%d/%d)", finished, #scripts)
+		task.wait(0.1)
 	end
 end
 
@@ -486,7 +556,14 @@ end
 countnode(data)
 
 for _, item in ipairs(data) do
-	bnode(item, workspace)
+	if services[item.Class] then
+		total -= 1
+		for _, child in ipairs(item.Children or {}) do
+			bnode(child, game:GetService(item.Class))
+		end
+	else
+		bnode(item, workspace)
+	end
 end
 
 drainqueue()
