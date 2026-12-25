@@ -1,7 +1,31 @@
---[[
-i hate big letters so i removed the big S on httpService
-also honorable mention i added comments 4 funcs
-]] --
+-- CONFIGS
+local blacklistedservices = {
+  -- i litterally just listed everything on my explorer lol
+    ["ReplicatedStorage"] = true,
+    ["ReplicatedFirst"] = true,
+    ["CoreGui"] = true,
+    ["CorePackages"] = true,
+    ["MaterialService"] = true,
+    ["NetworkClient"] = true,
+    ["PlatformLibraries"] = true,
+    ["ServerScriptService"] = true,
+    ["ServerStorage"] = true,
+    ["StarterPlayer"] = true,
+    -- questionable services below
+    ["Chat"] = true,
+    ["TextChatService"] = true,
+}
+
+local savedservices = {"Lighting", "StarterGui", "StarterPack", "Teams", "SoundService"}
+
+local blacklistednames = {
+    ["GestureArea"] = true,
+    ["TouchGui"] = true,
+    ["_RetroEngine"] = true,
+    ["_RetroStudio"] = true,
+    ["_RetroStudioCursor"] = true,
+}
+-- CONFIGS END HERE
 
 local players = game:GetService("Players")
 
@@ -36,7 +60,7 @@ local properties = {
 }
 -- huge ass table ^^
 
-local total = #workspace:GetDescendants()
+local total = 0
 local proc = 0
 local yield = os.clock()
 local yieldInterval = 0.08
@@ -91,6 +115,33 @@ local function isplr(inst)
         return true
     end
     return inst:IsA("Model") and players:GetPlayerFromCharacter(inst) ~= nil
+end
+
+local function skipped(inst)
+    return blacklistedservices[inst.ClassName] or blacklistednames[inst.Name] or inst:IsA("Camera") or isplr(inst)
+end
+
+local function countsaved(inst)
+    for _, child in inst:GetChildren() do
+        if not skipped(child) then
+            total += 1
+            countsaved(child)
+        end
+    end
+end
+
+for _, child in workspace:GetChildren() do
+    if not skipped(child) and not child:IsA("Terrain") then
+        total += 1
+        countsaved(child)
+    end
+end
+
+for _, name in savedservices do
+    if not blacklistedservices[name] then
+        total += 1
+        countsaved(game:GetService(name))
+    end
 end
 
 -- turn values into stuff json can parse lol
@@ -301,7 +352,7 @@ local function serialize(obj)
     local children = obj:GetChildren()
     for i = 1, #children do
         local child = children[i]
-        if not isplr(child) and not child:IsA("Camera") then
+        if not skipped(child) then
             table.insert(data.Children, serialize(child))
         end
     end
@@ -314,8 +365,14 @@ local wc = workspace:GetChildren()
 
 for i = 1, #wc do
     local item = wc[i]
-    if not item:IsA("Camera") and not item:IsA("Terrain") and not isplr(item) then
+    if not skipped(item) and not item:IsA("Terrain") then
         table.insert(dump, serialize(item))
+    end
+end
+
+for _, name in savedservices do
+    if not blacklistedservices[name] then
+        table.insert(dump, serialize(game:GetService(name)))
     end
 end
 
