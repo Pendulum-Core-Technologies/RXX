@@ -10,6 +10,7 @@ RXX is a RetroStudio SaveInstance. Ever tired of using saveinstance( ) and getti
   
   <img src="Images/scriptexample.png" alt="script saving" width="400">
 + Switched to a new format for ``game.raw`` which is way better than our previous JSON usage. [ JSON: 3.60mb | New: 2.99kb ]
++ Added better GUI compilation and loading
 
 <img src="Images/minus.png" alt="minus" width="10"> We no longer (currently) support old games. Refer to the old RXX.
 
