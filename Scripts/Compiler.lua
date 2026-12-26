@@ -13,7 +13,7 @@ local blacklistedservices = {
     ["TextChatService"] = true,
 }
 
-local savedservices = {"Lighting", "StarterGui", "StarterPack", "Teams", "SoundService", "Workspace"}
+local savedservices = {"Lighting", "StarterGui", "StarterPack", "Teams", "SoundService"}
 
 local blacklistednames = {
     ["GestureArea"] = true,
