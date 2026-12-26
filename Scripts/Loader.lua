@@ -90,6 +90,18 @@ local function decodebin(raw: string): { any }
 		return s
 	end
 
+	local function rseq(name: string, width: number): { any }
+		local seq: { any } = { name }
+		for i = 1, ru32() do
+			local key = table.create(width)
+			for j = 1, width do
+				key[j] = rf64()
+			end
+			seq[i + 1] = key
+		end
+		return seq
+	end
+
 	local function rval(): any
 		need(1)
 		local tag = string.byte(raw, pos)
@@ -119,6 +131,22 @@ local function decodebin(raw: string): { any }
 			return { "CF", comps }
 		elseif tag == 8 then
 			return { "Enum", rstring() }
+		elseif tag == 9 then
+			return { "UD2", rf64(), rf64(), rf64(), rf64() }
+		elseif tag == 10 then
+			return { "UD", rf64(), rf64() }
+		elseif tag == 11 then
+			return { "V2", rf64(), rf64() }
+		elseif tag == 12 then
+			return { "R", rf64(), rf64(), rf64(), rf64() }
+		elseif tag == 13 then
+			return rseq("CS", 4)
+		elseif tag == 14 then
+			return rseq("NS", 3)
+		elseif tag == 15 then
+			return { "NR", rf64(), rf64() }
+		elseif tag == 16 then
+			return { "FNT", rstring(), rstring(), rstring() }
 		end
 		error(string.format("unknown value tag %s at pos %d", tostring(tag), pos - 1))
 	end
@@ -191,6 +219,32 @@ local function dcval(val: any): any
 			if #parts == 3 and Enum[parts[2]] then
 				return Enum[parts[2]][parts[3]]
 			end
+		elseif tag == "UD2" then
+			return UDim2.new(val[2], val[3], val[4], val[5])
+		elseif tag == "UD" then
+			return UDim.new(val[2], val[3])
+		elseif tag == "V2" then
+			return Vector2.new(val[2], val[3])
+		elseif tag == "R" then
+			return Rect.new(val[2], val[3], val[4], val[5])
+		elseif tag == "CS" then
+			local keys = {}
+			for i = 2, #val do
+				local k = val[i]
+				table.insert(keys, ColorSequenceKeypoint.new(k[1], Color3.new(k[2], k[3], k[4])))
+			end
+			return ColorSequence.new(keys)
+		elseif tag == "NS" then
+			local keys = {}
+			for i = 2, #val do
+				local k = val[i]
+				table.insert(keys, NumberSequenceKeypoint.new(k[1], k[2], k[3]))
+			end
+			return NumberSequence.new(keys)
+		elseif tag == "NR" then
+			return NumberRange.new(val[2], val[3])
+		elseif tag == "FNT" then
+			return Font.new(val[2], Enum.FontWeight[val[3]], Enum.FontStyle[val[4]])
 		end
 	elseif type(val) == "string" then
 		return sanitize(val)
@@ -571,6 +625,6 @@ sweepmissed()
 savescripts()
 
 remotes.ChangeHistoryInteractionRequested:FireServer("AddCheckpoint")
-hint.Text = "finish"
+hint.Text = "finished loading?!?!"
 task.wait(3)
 hint:Destroy()
