@@ -1,6 +1,4 @@
--- CONFIGS
 local blacklistedservices = {
-  -- i litterally just listed everything on my explorer lol
     ["ReplicatedStorage"] = true,
     ["ReplicatedFirst"] = true,
     ["CoreGui"] = true,
@@ -11,7 +9,6 @@ local blacklistedservices = {
     ["ServerScriptService"] = true,
     ["ServerStorage"] = true,
     ["StarterPlayer"] = true,
-    -- questionable services below
     ["Chat"] = true,
     ["TextChatService"] = true,
 }
@@ -25,40 +22,61 @@ local blacklistednames = {
     ["_RetroStudio"] = true,
     ["_RetroStudioCursor"] = true,
 }
--- CONFIGS END HERE
 
 local players = game:GetService("Players")
 
+--[[
+for the new update:
+i just copy and pasted properties i found on the internet so some might not be supported
+]]--
 local properties = {
-    "Position", "Size", "CFrame", "Color", "Transparency", 
+    "Position", "Size", "CFrame", "Color", "Transparency",
     "Reflectance", "Anchored", "CanCollide", "Material",
-    "CastShadow", "MeshId", "TextureID", "Text", "TextColor3",
-    "MaxActivationDistance", "HoldDuration", "ActionText", "ObjectText", 
-    "Enabled", "VisualSource", "Disabled", "Face", "Texture", "ZIndex", "Color3", 
-    "BrickColor", "Neutral", "TeamColor", "FormFactor", 
-    "Shape", "BackSurface", "BottomSurface", "FrontSurface", 
-    "TopSurface", "LeftSurface", "RightSurface", "Part0", "Part1", 
-    "Archivable", "Value", "OffsetStudsU", "OffsetStudsV", 
-    "StudsPerTileU", "StudsPerTileV", "MeshType", 
-    "Offset", "Scale", "Visible", "TextureId", "VertexColor", 
-    "OverlayTextureId", "BodyPart", "BaseTextureId", 
-    "AnimationId", "Active", "Adornee", "AlwaysOnTop", 
-    "HeadColor", "TorsoColor", "RightLegColor", "RightArmColor", 
-    "LeftLegColor", "LeftArmColor", "ConversationDistance", "GoodbyeDialog", 
-    "InUse", "InitialPrompt", "Purpose", "Tone", "ResponseDialog", 
-    "UserDialog", "Heat", "SecondaryColor", "Font", 
-    "PantsTemplate", "ShirtTemplate", "LightEmission", "ZOffset", 
-    "Lifetime", "Rate", "RotSpeed", "Rotation", "Orientation", 
-    "Speed", "SpreadAngle", "Range", "Brightness", "Shadows", 
-    "CartoonFactor", "Target", "TargetOffset", "TargetRadius", 
-    "MaxSpeed", "MaxThrust", "ThrustD", "ThrustP", "TurnD", 
-    "TurnP", "Opacity", "RiseVelocity", "SoundId", 
-    "Playing", "Looped", "Volume", "Pitch", "PlayOnRemove", 
-    "Locked", "Fog", "Health", "MaxHealth", 
-    "WalkSpeed", "Sit", "PlatformStand", "FallenPartsDestroyHeight", 
-    "FogColor", "FogEnd", "FogStart", "Image", "ImageTransparency", 
+    "MeshId", "TextureID", "Text", "TextColor3",
+    "MaxActivationDistance",
+    "Enabled", "VisualSource", "Disabled", "Face", "Texture", "ZIndex", "Color3",
+    "BrickColor", "Neutral", "TeamColor", "FormFactor",
+    "Shape", "BackSurface", "BottomSurface", "FrontSurface",
+    "TopSurface", "LeftSurface", "RightSurface", "Part0", "Part1",
+    "Archivable", "Value", "OffsetStudsU", "OffsetStudsV",
+    "StudsPerTileU", "StudsPerTileV", "MeshType",
+    "Offset", "Scale", "Visible", "TextureId", "VertexColor",
+    "OverlayTextureId", "BodyPart", "BaseTextureId",
+    "AnimationId", "Active", "Adornee", "AlwaysOnTop",
+    "HeadColor", "TorsoColor", "RightLegColor", "RightArmColor",
+    "LeftLegColor", "LeftArmColor", "ConversationDistance", "GoodbyeDialog",
+    "InUse", "InitialPrompt", "Purpose", "Tone", "ResponseDialog",
+    "UserDialog", "Heat", "SecondaryColor", "Font",
+    "PantsTemplate", "ShirtTemplate", "LightEmission", "ZOffset",
+    "Lifetime", "Rate", "RotSpeed", "Rotation", "Orientation",
+    "Speed", "SpreadAngle", "Range", "Brightness", "Shadows",
+    "CartoonFactor", "Target", "TargetOffset", "TargetRadius",
+    "MaxSpeed", "MaxThrust", "ThrustD", "ThrustP", "TurnD",
+    "TurnP", "Opacity", "RiseVelocity", "SoundId",
+    "Playing", "Looped", "Volume", "Pitch", "PlayOnRemove",
+    "Locked", "Fog", "Health", "MaxHealth",
+    "WalkSpeed", "Sit", "PlatformStand", "FallenPartsDestroyHeight",
+    "FogColor", "FogEnd", "FogStart", "Image", "ImageTransparency",
+    "BackgroundColor3", "BackgroundTransparency",
+    "BorderColor3", "BorderSizePixel", "ClipsDescendants",
+    "LayoutOrder", "Selectable", "SizeConstraint",
+    "TextSize", "TextScaled", "TextWrapped", "TextXAlignment", "TextYAlignment",
+    "TextTransparency", "TextStrokeColor3", "TextStrokeTransparency",
+    "ClearTextOnFocus", "MultiLine",
+    "AutoButtonColor", "Modal", "Selected", "Style",
+    "ImageColor3", "ImageRectOffset", "ImageRectSize", "ScaleType", "SliceCenter",
+    "CanvasSize", "CanvasPosition", "ScrollBarThickness",
+    "ScrollingEnabled", "TopImage", "MidImage", "BottomImage",
+    "ResetOnSpawn",
+    "ExtentsOffset", "SizeOffset", "StudsOffset",
+    "TimePosition", "Ambient",
+    "Padding", "FillDirection", "HorizontalAlignment", "VerticalAlignment",
+    "SortOrder",
+    "CellPadding", "CellSize", "FillDirectionMaxCells", "StartCorner",
+    "FillEmptySpaceColumns", "FillEmptySpaceRows", "MajorAxis", "Animated",
+    "Circular", "EasingDirection", "EasingStyle", "TweenTime",
+    "GamepadInputEnabled", "ScrollWheelInputEnabled", 
 }
--- huge ass table ^^
 
 local total = 0
 local proc = 0
@@ -69,7 +87,6 @@ local pcount = 0
 local names = {}
 local plrs = players:GetPlayers()
 
--- sigma opsec hashing algorithm you cant crack....
 local rng = Random.new()
 local hexchars = "0123456789abcdef"
 for i = 1, #plrs do
@@ -109,7 +126,6 @@ local function scrub(str)
     return str
 end
 
--- plr / char check
 local function isplr(inst)
     if inst:IsA("Player") then
         return true
@@ -144,8 +160,6 @@ for _, name in savedservices do
     end
 end
 
--- turn values into stuff json can parse lol
--- note: not json anymore :D
 local function parsev(v)
     local t = typeof(v)
     if t == "Vector3" then
@@ -158,6 +172,30 @@ local function parsev(v)
         return {"CF", {v:GetComponents()}}
     elseif t == "EnumItem" then
         return {"Enum", tostring(v)}
+    elseif t == "UDim2" then
+        return {"UD2", v.X.Scale, v.X.Offset, v.Y.Scale, v.Y.Offset}
+    elseif t == "UDim" then
+        return {"UD", v.Scale, v.Offset}
+    elseif t == "Vector2" then
+        return {"V2", v.X, v.Y}
+    elseif t == "Rect" then
+        return {"R", v.Min.X, v.Min.Y, v.Max.X, v.Max.Y}
+    elseif t == "ColorSequence" then
+        local r = {"CS"}
+        for _, k in v.Keypoints do
+            table.insert(r, {k.Time, k.Value.R, k.Value.G, k.Value.B})
+        end
+        return r
+    elseif t == "NumberSequence" then
+        local r = {"NS"}
+        for _, k in v.Keypoints do
+            table.insert(r, {k.Time, k.Value, k.Envelope})
+        end
+        return r
+    elseif t == "NumberRange" then
+        return {"NR", v.Min, v.Max}
+    elseif t == "Font" then
+        return {"FNT", v.Family, v.Weight.Name, v.Style.Name}
     elseif t == "string" then
         return scrub(v)
     elseif t == "boolean" or t == "number" then
@@ -166,12 +204,10 @@ local function parsev(v)
     return nil
 end
 
--- get a property and shove thru pcall
 local function read(inst, prop)
     return inst[prop]
 end
 
--- same thing but for attributes^^^
 local function readattributes(inst)
     return inst:GetAttributes()
 end
@@ -267,6 +303,34 @@ local function wval(v)
         elseif tag == "Enum" then
             wbyte(8)
             wstring(v[2])
+        elseif tag == "UD2" then
+            wbyte(9)
+            wf64(v[2]); wf64(v[3]); wf64(v[4]); wf64(v[5])
+        elseif tag == "UD" then
+            wbyte(10)
+            wf64(v[2]); wf64(v[3])
+        elseif tag == "V2" then
+            wbyte(11)
+            wf64(v[2]); wf64(v[3])
+        elseif tag == "R" then
+            wbyte(12)
+            wf64(v[2]); wf64(v[3]); wf64(v[4]); wf64(v[5])
+        elseif tag == "CS" or tag == "NS" then
+            wbyte(tag == "CS" and 13 or 14)
+            wu32(#v - 1)
+            for i = 2, #v do
+                for _, n in v[i] do
+                    wf64(n)
+                end
+            end
+        elseif tag == "NR" then
+            wbyte(15)
+            wf64(v[2]); wf64(v[3])
+        elseif tag == "FNT" then
+            wbyte(16)
+            wstring(v[2])
+            wstring(v[3])
+            wstring(v[4])
         end
     end
 end
@@ -306,7 +370,6 @@ local function wnode(node)
     end
 end
 
--- spooky function that turns evil descendants into a table or something
 local function serialize(obj)
     proc = proc + 1
 
@@ -392,5 +455,4 @@ flushout(true)
 
 if writefile then
     print("saved game, check your exploit's Workspace folder")
--- i think it compiles the retrostudio ui too but idgaf
 end
